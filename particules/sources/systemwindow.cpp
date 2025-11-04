@@ -47,13 +47,20 @@ void ParticleSystemWindow::initialize() {
 
     matrixUniform = program->uniformLocation("mvp");
 
-    
-
     texture = new QOpenGLTexture(QImage("../data/smoke.png")); // Maybe flipped() idk
     textureUniform = program->uniformLocation("smokeTex");
 
     texture->setMinificationFilter(QOpenGLTexture::LinearMipMapLinear);
     texture->setMagnificationFilter(QOpenGLTexture::Linear);
+    
+    computeProgram = new QOpenGLShaderProgram(this);
+    computeProgram->addShaderFromSourceFile(QOpenGLShader::Compute, "../shaders/particle.comp");
+    computeProgram->link();
+
+    gl43->glGenBuffers(1, &sbo);
+    gl43->glBindBuffer(GL_SHADER_STORAGE_BUFFER, sbo);
+    gl43->glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(Particle) * numParticles, particles.data(), GL_STATIC_DRAW); 
+    gl43->glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, sbo);
 
     texture->bind(0);
     program->setUniformValue(textureUniform, 0);
@@ -73,21 +80,36 @@ void ParticleSystemWindow::render() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glClearColor(1.f, 1.0f, 1.0f, 1.0f);
 
-    particlePositions.clear();
-    particlePositions.reserve(numParticles * 3);
-    for (auto& p : particles) {
-        p.animate(delta);
-        particlePositions.push_back(p.pos.x());
-        particlePositions.push_back(p.pos.y());
-        particlePositions.push_back(p.pos.z());
-    }
+
+    // For CPU particles only 
+
+    // particlePositions.clear();
+    // particlePositions.reserve(numParticles * 3);
+    // for (auto& p : particles) {
+    //     p.animate(delta);
+    //     particlePositions.push_back(p.pos.x());
+    //     particlePositions.push_back(p.pos.y());
+    //     particlePositions.push_back(p.pos.z());
+    // }
+
+
+    // vbo.bind();
+    // vbo.allocate(particlePositions.data(), particlePositions.size() * sizeof(GLfloat) * 3);
+    // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
+    // glEnableVertexAttribArray(0);
 
     texture->bind();
 
-    vbo.bind();
-    vbo.allocate(particlePositions.data(), particlePositions.size() * sizeof(GLfloat) * 3);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
-    glEnableVertexAttribArray(0);
+    // 
+    computeProgram->bind();
+    computeProgram->setUniformValue("deltaTime" , delta);
+    gl43->glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, sbo);
+    GLuint numGroups = (numParticles + 255) / 256;
+    gl43 -> glDispatchCompute(numGroups, 1, 1);
+
+    // Wait for everything to compute so it doesnt explode   
+    gl43->glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+    computeProgram->release();
 
     program->bind();
     

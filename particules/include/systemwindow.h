@@ -27,8 +27,11 @@ private:
     std::vector<GLfloat> particlePositions;
 
     QOpenGLBuffer vbo;
+    GLuint sbo;  
 
     QOpenGLShaderProgram* program = nullptr;
+
+    QOpenGLShaderProgram* computeProgram = nullptr;
 
     GLint matrixUniform = -1;
 

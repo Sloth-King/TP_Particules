@@ -1,1 +1,72 @@
 /* Compute Shader for Particle System */
+#version 430
+
+#define PI 3.1415926538
+
+struct Particle {
+    vec3 pos;
+    vec3 speed;
+    float age;
+    float ageMax;
+};
+
+uniform float deltaTime;
+
+layout(std430, binding = 0) buffer ParticleBuffer{
+    Particle particles[];
+};
+
+layout ( local_size_x = 32, local_size_y = 1, local_size_z = 1 ) in;
+
+// Merci Killian 
+float rand(float id) {
+    float f = fract(sin(id * 12.9898 + deltaTime * 78.233) * 43758.5453);
+    return f;
+};
+
+
+Particle init_particle(Particle particle)
+{
+    float id = float(gl_GlobalInvocationID.x);
+
+    particle.pos = vec3(0.0,0.0,0.0);
+    float angle = 2.0 * PI * rand(1.0 * id);
+    float norm = 0.04 * rand(2.0 * id);
+    particle.speed = vec3(norm * cos(angle), norm * sin(angle) , rand(3.0 * id)) * 10;
+    particle.age = 0.0;
+    particle.ageMax = 5.0 + (10.0 * rand(4.0 * id));
+
+    return particle;
+}
+
+Particle animate_particle(Particle particle)
+{
+    vec3 gravity = vec3(0.0,0.0,9.81);
+    particle.speed -= gravity * deltaTime;
+    particle.pos += particle.speed * deltaTime;
+
+    if (particle.pos.z < 0.0)
+    {
+        particle.speed.z = -0.8 * particle.speed.z;
+        particle.pos.z = 0.0;
+    }
+
+    particle.age += deltaTime;
+    if(particle.age >= particle.ageMax)
+    {
+        particle = init_particle(particle);
+    } 
+    
+    return particle;
+
+}
+
+void main(void)
+{
+
+    uint id = gl_GlobalInvocationID.x;
+
+    Particle particle = particles[id];
+    particle = animate_particle(particle);
+    particles[id] = particle;
+}

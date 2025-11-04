@@ -1,5 +1,18 @@
 #version 430
-layout (location=0) in vec3 position;
+
+struct Particle {
+    vec3 pos;
+    float _pad1;
+    vec3 speed;
+    float _pad2;
+    float age;
+    float ageMax;
+    vec2 _pad3; 
+};
+
+layout(std430, binding = 0) buffer ParticleBuffer{
+    Particle particles[];
+};
 
 uniform mat4 mvp;
 
@@ -10,6 +23,11 @@ out vec3 initialVertPos;
 
 void main(void)
 {
+
+    uint id = gl_VertexID;
+
+    vec3 position = particles[id].pos;
+
     // Position 3D gardée sur le GPU et envoyée au geometry shader
     initialVertPos = position + vec3(0, 0, -0.05) * time;
     

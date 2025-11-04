@@ -6,10 +6,12 @@
 
 struct Particle {
     QVector3D pos;
+    float _pad1;
     QVector3D speed;
+    float _pad2;
     float age = 0;
     float ageMax = 100;
-
+    QVector2D _pad3;
 
     void init() {
         pos = QVector3D(0.0, 0.0, 0.0);
