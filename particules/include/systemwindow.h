@@ -5,6 +5,8 @@
 
 #include <QOpenGLShaderProgram>
 #include <QOpenGLBuffer>
+#include <QOpenGLTexture>
+#include <QElapsedTimer>
 
 #include "particle.h"
 
@@ -31,6 +33,11 @@ private:
     GLint matrixUniform = -1;
 
     const int numParticles = 2000;
+
+    GLint textureUniform = -1;
+    QOpenGLTexture *texture = nullptr;
+
+    QElapsedTimer *timer;
 
 };
 

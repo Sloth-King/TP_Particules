@@ -6,9 +6,9 @@
 layout ( points ) in;
 
 // Shader de passage : passe de point vers point
-layout ( points ) out;
+// layout ( points ) out;
 // Shader utile : passe de point vers triangles
-// layout ( triangle_strip, max_vertices = 4 ) out;
+layout ( triangle_strip, max_vertices = 4 ) out;
 
 // Les matrices peuvent être réutilisées
 uniform mat4 mvp;
@@ -24,8 +24,23 @@ void main(void) {
 	// Taille d'une particule
 	float scale = 0.05;
 
-	
-	gl_Position = gl_in[0].gl_Position;
+	gl_Position = gl_in[0].gl_Position + vec4(scale, scale , 0 , 0);
+	UV = vec2(1 , 1);
 	EmitVertex();
+	
+	gl_Position = gl_in[0].gl_Position + vec4(-scale, scale , 0 , 0);
+	UV = vec2(0 , 1);
+	EmitVertex();
+	
+	gl_Position = gl_in[0].gl_Position + vec4(scale, -scale , 0 , 0);
+	UV = vec2(1 , 0);
+	EmitVertex();
+	
+	gl_Position = gl_in[0].gl_Position + vec4(-scale, -scale , 0 , 0);
+	UV = vec2(0 , 0);
+	EmitVertex();
+
+
+
 	EndPrimitive();
 }

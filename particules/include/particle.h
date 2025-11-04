@@ -2,6 +2,8 @@
 #define PARTICLE_H
 #include <QVector3D>
 #include <cmath>
+#include <QTime>
+
 struct Particle {
     QVector3D pos;
     QVector3D speed;
@@ -16,18 +18,19 @@ struct Particle {
         speed = QVector3D(norm * cos(angle), norm * sin(angle),
                    rand() / static_cast<float>(RAND_MAX));
         age = 0.0f;
-        ageMax = 50.0f + (100.0f * rand() / float(RAND_MAX));
+        ageMax = 5.0f + (10.0f * rand() / float(RAND_MAX));
     }
 
-    void animate() {
-        speed[2] -= 0.05f;
-        pos += 0.1f * speed;
+    void animate(float delta) {
+        QVector3D gravity = QVector3D(0.0f, 0.0f , 0.5f);
+        speed -= gravity * delta;
+        pos += speed * delta;
 
         if (pos[2] < 0.0) {
             speed[2] = -0.8 * speed[2];
             pos[2] = 0.0;
         }
-        age += 1.0f;
+        age += delta;
         if(age >= ageMax) init();
     }
 };
